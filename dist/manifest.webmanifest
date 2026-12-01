@@ -1,7 +1,7 @@
 {
   "name": "DebtShark — Private debt organizer",
   "short_name": "DebtShark",
-  "id": "./",
+  "id": "/DebtShark/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

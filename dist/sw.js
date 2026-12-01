@@ -1,4 +1,5 @@
-const CACHE = 'debtshark-v1';
+const CACHE_PREFIX = 'debtshark:' + self.registration.scope + ':';
+const CACHE = CACHE_PREFIX + 'v2';
 const APP_SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './assets/debtshark-check-32.png', './assets/debtshark-check-192.png', './assets/debtshark-check-512.png', './assets/debtshark-lockup-original.png'];
 
 self.addEventListener('install', event => event.waitUntil(
@@ -6,22 +7,25 @@ self.addEventListener('install', event => event.waitUntil(
 ));
 
 self.addEventListener('activate', event => event.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())
+  caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())
 ));
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request).then(response => {
-      if (response.ok && new URL(event.request.url).origin === self.location.origin) {
-        caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
-      }
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
       return response;
-    }).catch(async () => {
-      const cached = await caches.match(event.request);
+    } catch {
+      const cached = await cache.match(request);
       if (cached) return cached;
-      if (event.request.mode === 'navigate') return caches.match('./index.html');
+      if (request.mode === 'navigate') {
+        return (await cache.match(new URL('index.html', self.registration.scope).href)) || Response.error();
+      }
       return Response.error();
-    })
-  );
+    }
+  })());
 });

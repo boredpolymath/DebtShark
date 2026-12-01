@@ -55,3 +55,7 @@ python3 -m http.server 4173 --directory dist
 ```
 
 Then visit `http://localhost:4173`.
+
+## PWA deployment safeguards
+
+See [PWA_DEPLOYMENT.md](PWA_DEPLOYMENT.md) for app identity isolation, deployment checks, and repair of an old conflicting shortcut.
