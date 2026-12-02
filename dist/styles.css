@@ -473,3 +473,8 @@ summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Stop vertical boundary effects while keeping normal scrolling available. */
+@media screen and (max-width: 900px), screen and (display-mode: standalone) {
+  html, body, .legal-modal { overscroll-behavior-y: none; }
+}
