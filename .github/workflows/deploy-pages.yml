@@ -23,10 +23,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Verify PWA identity and cache isolation
+      - name: Verify PWA identity, cache isolation, and storage migration
         run: |
           python3 scripts/check-pwa-identity.py
           node tests/pwa-isolation.mjs
+          node tests/storage-isolation.mjs
           python3 tests/pwa-identity.py
       - name: Configure Pages
         uses: actions/configure-pages@v5

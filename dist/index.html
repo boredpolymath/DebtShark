@@ -261,6 +261,7 @@
       </section>
     </div>
     <template id="flag-template"><article class="flag"><div class="flag-icon">!</div><div><p class="flag-title"></p><p class="flag-copy"></p></div><span class="flag-level"></span></article></template>
+    <script src="./storage.js"></script>
     <script>
       const legalConsentKey = 'debtshark-legal-consent-v1';
       const legalModal = document.getElementById('legal-modal');
@@ -291,7 +292,7 @@
       syncRightsDisclosures();
       rightsDisclosureMedia.addEventListener('change', syncRightsDisclosures);
     </script>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=3"></script>
     <script>
       let deferredInstallPrompt;
       const installButton = document.getElementById('install-app');
@@ -383,8 +384,8 @@
         try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
         catch { return fallback; }
       };
-      const loadEvents = () => { const value = readLocalJson('bps-servicing-events', []); return Array.isArray(value) ? value : []; };
-      const loadFollowup = () => { const value = readLocalJson('bps-timeline-followup', {}); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
+      const loadEvents = () => { const value = readLocalJson('debtshark:servicing-events', []); return Array.isArray(value) ? value : []; };
+      const loadFollowup = () => { const value = readLocalJson('debtshark:timeline-followup', {}); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
       const eventCategory = (type = '') => {
         if (/payment/i.test(type)) return 'Payment';
         if (/message|contact/i.test(type)) return 'Message';
@@ -451,12 +452,12 @@
       document.getElementById('event-type').addEventListener('change', syncEventTypeButtons);
       document.querySelectorAll('[data-event-filter]').forEach(button => button.addEventListener('click', () => { activeEventFilter = button.dataset.eventFilter; renderEvents(); }));
       document.getElementById('event-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('event-form').addEventListener('submit', event => { event.preventDefault(); const date = document.getElementById('event-date').value || new Date().toISOString().slice(0, 10); const note = document.getElementById('event-note').value.trim(); if (!note) return; const entries = loadEvents(); entries.unshift({ type: document.getElementById('event-type').value, date, note, reference: document.getElementById('event-reference').value.trim() }); localStorage.setItem('bps-servicing-events', JSON.stringify(entries)); event.currentTarget.reset(); document.getElementById('event-date').value = new Date().toISOString().slice(0, 10); activeEventFilter = 'all'; syncEventTypeButtons(); renderEvents(); });
-      document.getElementById('followup-form').addEventListener('submit', event => { event.preventDefault(); const note = document.getElementById('followup-note').value.trim(); if (!note) return; localStorage.setItem('bps-timeline-followup', JSON.stringify({ note, date: document.getElementById('followup-date').value })); renderEvents(); });
+      document.getElementById('event-form').addEventListener('submit', event => { event.preventDefault(); const date = document.getElementById('event-date').value || new Date().toISOString().slice(0, 10); const note = document.getElementById('event-note').value.trim(); if (!note) return; const entries = loadEvents(); entries.unshift({ type: document.getElementById('event-type').value, date, note, reference: document.getElementById('event-reference').value.trim() }); localStorage.setItem('debtshark:servicing-events', JSON.stringify(entries)); event.currentTarget.reset(); document.getElementById('event-date').value = new Date().toISOString().slice(0, 10); activeEventFilter = 'all'; syncEventTypeButtons(); renderEvents(); });
+      document.getElementById('followup-form').addEventListener('submit', event => { event.preventDefault(); const note = document.getElementById('followup-note').value.trim(); if (!note) return; localStorage.setItem('debtshark:timeline-followup', JSON.stringify({ note, date: document.getElementById('followup-date').value })); renderEvents(); });
       document.getElementById('clear-events').addEventListener('click', () => {
         if (!confirm('Clear all timeline events and the optional reminder from this device?')) return;
-        localStorage.removeItem('bps-servicing-events');
-        localStorage.removeItem('bps-timeline-followup');
+        localStorage.removeItem('debtshark:servicing-events');
+        localStorage.removeItem('debtshark:timeline-followup');
         document.getElementById('followup-form').reset();
         activeEventFilter = 'all';
         renderEvents();
@@ -465,8 +466,8 @@
       syncEventTypeButtons();
       renderEvents();
 
-      const resolveCaseKey = 'bps-resolve-case';
-      const resolveListKeys = { evidence: 'bps-resolve-evidence', contacts: 'bps-resolve-contacts', deadlines: 'bps-resolve-deadlines' };
+      const resolveCaseKey = 'debtshark:resolve-case';
+      const resolveListKeys = { evidence: 'debtshark:resolve-evidence', contacts: 'debtshark:resolve-contacts', deadlines: 'debtshark:resolve-deadlines' };
       const resolveCaseFields = ['case-issue', 'case-company', 'case-reference', 'case-outcome', 'concern-note'];
       const readResolveCase = () => { const value = readLocalJson(resolveCaseKey, {}); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
       const writeResolveCase = () => localStorage.setItem(resolveCaseKey, JSON.stringify(Object.fromEntries(resolveCaseFields.map((id) => [id, document.getElementById(id).value]))));
@@ -525,7 +526,7 @@
       });
     </script>
     <script>
-      const savedLibraryKey = 'bps-saved-library';
+      const savedLibraryKey = 'debtshark:saved-library';
       const libraryItems = () => { const value = readLocalJson(savedLibraryKey, []); return Array.isArray(value) ? value : []; };
       const writeLibraryItems = items => localStorage.setItem(savedLibraryKey, JSON.stringify(items));
       const savedDate = value => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -631,7 +632,7 @@
                 if (analysis.comparison) compare();
                 show('analyzer');
               },
-              onDelete: () => { const updated = saved(); updated.splice(item.index, 1); localStorage.setItem('bps-analyses', JSON.stringify(updated)); renderSaved(); }
+              onDelete: () => { const updated = saved(); updated.splice(item.index, 1); localStorage.setItem('debtshark:analyses', JSON.stringify(updated)); renderSaved(); }
             }));
           } else {
             const record = item.entry;
@@ -642,8 +643,8 @@
               summary: record.summary,
               detail: record.detail,
               onOpen: record.kind === 'SERVICING TIMELINE' ? () => {
-                localStorage.setItem('bps-servicing-events', JSON.stringify(record.payload?.events || []));
-                localStorage.setItem('bps-timeline-followup', JSON.stringify(record.payload?.followup || {}));
+                localStorage.setItem('debtshark:servicing-events', JSON.stringify(record.payload?.events || []));
+                localStorage.setItem('debtshark:timeline-followup', JSON.stringify(record.payload?.followup || {}));
                 const restoredFollowup = loadFollowup();
                 document.getElementById('followup-note').value = restoredFollowup.note || '';
                 document.getElementById('followup-date').value = restoredFollowup.date || '';
@@ -667,7 +668,7 @@
         const comparison = panel.hidden ? null : { amount: Number(document.getElementById('alt-amount').value) || 0, apr: Number(document.getElementById('alt-apr').value) || 0, term: Number(document.getElementById('alt-term').value) || 0 };
         const analyses = saved();
         analyses.unshift({ ...result, comparison, date: Date.now() });
-        localStorage.setItem('bps-analyses', JSON.stringify(analyses));
+        localStorage.setItem('debtshark:analyses', JSON.stringify(analyses));
         renderSaved();
         buttonFeedback(document.getElementById('save-analysis'));
       };
@@ -703,10 +704,10 @@
 
       document.getElementById('clear-data').onclick = () => {
         if (confirm('Delete all saved records, timeline entries, reminders, and case workspace data from this device?')) {
-          localStorage.removeItem('bps-analyses');
+          localStorage.removeItem('debtshark:analyses');
           localStorage.removeItem(savedLibraryKey);
-          localStorage.removeItem('bps-servicing-events');
-          localStorage.removeItem('bps-timeline-followup');
+          localStorage.removeItem('debtshark:servicing-events');
+          localStorage.removeItem('debtshark:timeline-followup');
           localStorage.removeItem(resolveCaseKey);
           Object.values(resolveListKeys).forEach(key => localStorage.removeItem(key));
           document.getElementById('event-form').reset();

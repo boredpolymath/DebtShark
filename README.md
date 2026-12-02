@@ -51,10 +51,12 @@ DebtShark is a static web app. If you would like to help, start with the [contri
 For a local preview:
 
 ```sh
-python3 -m http.server 4173 --directory dist
+preview_dir=$(mktemp -d)
+ln -s "$PWD/dist" "$preview_dir/DebtShark"
+python3 -m http.server 4173 --directory "$preview_dir"
 ```
 
-Then visit `http://localhost:4173`.
+Then visit `http://localhost:4173/DebtShark/`.
 
 ## PWA deployment safeguards
 

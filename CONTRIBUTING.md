@@ -13,10 +13,12 @@ Never include real borrower information, account numbers, notices, addresses, co
 DebtShark is a static app. From the repository root, run:
 
 ```sh
-python3 -m http.server 4173 --directory dist
+preview_dir=$(mktemp -d)
+ln -s "$PWD/dist" "$preview_dir/DebtShark"
+python3 -m http.server 4173 --directory "$preview_dir"
 ```
 
-Then open `http://localhost:4173` in a current browser.
+Then open `http://localhost:4173/DebtShark/` in a current browser.
 
 ## Pull-request checklist
 

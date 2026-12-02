@@ -22,14 +22,13 @@ if repository is None:
     repository = remote.removesuffix('.git').removeprefix('https://github.com/').removeprefix('git@github.com:')
 assert repository == EXPECTED_REPOSITORY, 'Repository identity does not match this app'
 path = '/' + repository.split('/')[1] + '/'
-manifest_url = 'https://boredpolymath.github.io' + path + 'manifest.webmanifest'
 manifest = json.loads((site / 'manifest.webmanifest').read_text())
 assert manifest.get('id') == path, 'PWA id must be the explicit unique repository path, never ./ or /'
 # The manifest specification resolves id against the start URL origin, not its folder.
 processed_id = urljoin('https://boredpolymath.github.io/', manifest['id'])
 assert processed_id == 'https://boredpolymath.github.io' + path
-assert urljoin(manifest_url, manifest['start_url']) == 'https://boredpolymath.github.io' + path, 'Launch URL escapes the app'
-assert urljoin(manifest_url, manifest['scope']) == 'https://boredpolymath.github.io' + path, 'Manifest scope escapes the app'
+assert manifest.get('start_url') == path, 'Launch URL must be the explicit repository path'
+assert manifest.get('scope') == path, 'Manifest scope must be the explicit repository path'
 title = re.search(r'<title>(.*?)</title>', (site / 'index.html').read_text(), re.I | re.S)
 assert title and title.group(1).strip().startswith(EXPECTED_TITLE), 'Wrong app in deployment folder'
 for icon in manifest['icons']:

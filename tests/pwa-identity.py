@@ -27,7 +27,8 @@ with tempfile.TemporaryDirectory(prefix='.identity-check-', dir=root) as directo
     assert check(manifest) == 0
     for bad_id in ['./','/','/Another-App/']:
         assert check({**manifest,'id':bad_id}) != 0, bad_id
-    assert check({**manifest,'scope':'/'}) != 0
-    assert check({**manifest,'start_url':'/'}) != 0
+    for member in ('scope', 'start_url'):
+        for bad_path in ('/', './', '/Another-App/'):
+            assert check({**manifest, member: bad_path}) != 0, (member, bad_path)
     assert check(manifest,{**os.environ,'GITHUB_REPOSITORY':'boredpolymath/Wrong-App'}) != 0
 print('Root identity, copied identity, root scope, root launch and wrong-repository deployments rejected.')

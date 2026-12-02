@@ -69,7 +69,7 @@ function compare(event) {
 
 function saved() {
   try {
-    const records = JSON.parse(localStorage.getItem('bps-analyses') || '[]');
+    const records = JSON.parse(localStorage.getItem('debtshark:analyses') || '[]');
     return Array.isArray(records) ? records : [];
   } catch {
     return [];
@@ -96,7 +96,7 @@ function renderSaved() {
   });
   list.querySelectorAll('[data-delete]').forEach(button => button.onclick = () => {
     data.splice(button.dataset.delete, 1);
-    localStorage.setItem('bps-analyses', JSON.stringify(data));
+    localStorage.setItem('debtshark:analyses', JSON.stringify(data));
     renderSaved();
   });
 }
@@ -121,14 +121,23 @@ $('save-analysis').onclick = () => {
   const result = analyze();
   const data = saved();
   data.unshift({ ...result, date: Date.now() });
-  localStorage.setItem('bps-analyses', JSON.stringify(data));
+  localStorage.setItem('debtshark:analyses', JSON.stringify(data));
   renderSaved();
   $('save-analysis').innerHTML = 'Saved to this device <span>✓</span>';
   setTimeout(() => { $('save-analysis').innerHTML = 'Save analysis <span>+</span>'; }, 1800);
 };
-$('clear-data').onclick = () => { if (confirm('Delete saved analyses from this device?')) { localStorage.removeItem('bps-analyses'); renderSaved(); } };
+$('clear-data').onclick = () => { if (confirm('Delete saved analyses from this device?')) { localStorage.removeItem('debtshark:analyses'); renderSaved(); } };
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  const appDirectory = new URL('./', document.currentScript.src);
+  const isPages = location.hostname === 'boredpolymath.github.io';
+  if (!isPages || appDirectory.pathname === '/DebtShark/') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(new URL('sw.js', appDirectory), {
+        scope: appDirectory.href,
+        updateViaCache: 'none',
+      }).catch(() => {});
+    });
+  }
 }
 analyze();
 renderSaved();

@@ -2,9 +2,11 @@
 
 The installed identity of this app is https://boredpolymath.github.io/DebtShark/.
 
-Manifest id is /DebtShark/. It is resolved from the origin root under the Web App Manifest specification. A value of ./ identifies the hostname root and can replace another installed project that uses the same value.
+The manifest explicitly sets the id, launch URL, and scope to `/DebtShark/`. Under the Web App Manifest specification, a relative id of `./` resolves to the hostname root and can replace another installed project with that same id.
 
-The deployment guard checks repository ownership, manifest identity, launch URL, scope, title, icon paths and cache ownership before upload. Service-worker regression checks seed a foreign cache and verify it survives activation, is never read for fallback, and is never populated by an out-of-scope request.
+The deployment guard checks repository ownership, manifest identity, launch URL, scope, title, icon paths, and cache ownership before upload. On GitHub Pages, the worker activates only at `/DebtShark/`. A misplaced copy retires its own registration. The active worker handles DebtShark’s launch URLs and listed app files. It reads and removes only caches from its own namespace and scope.
+
+On first load, the app moves its eight historical `bps-` record keys into the `debtshark:` namespace. Each old value is removed only after a copy is present under the new key. The migration leaves other storage keys and newer records in place.
 
 ## Repair an installation affected by the old shared identity
 
@@ -16,6 +18,6 @@ The app cannot safely rename an already installed conflicting identity through a
 
 ## Shared origin
 
-GitHub Pages projects under boredpolymath.github.io share an origin. Distinct IDs, scopes and cache namespaces prevent accidental app replacement and cache interference. They do not provide security isolation from other code served on that hostname.
+GitHub Pages projects under boredpolymath.github.io share an origin. Distinct manifest IDs, worker scopes, and storage namespaces prevent accidental app replacement and interference. The browser still grants same-origin code access to shared storage.
 
 [Web App Manifest identity specification](https://www.w3.org/TR/appmanifest/#id-member)
