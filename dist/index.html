@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+  <meta http-equiv="Content-Security-Policy" content="frame-src https://boredpolymath-analytics-bridge.boredpolymathstudios.chatgpt.site">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0f3838" />
@@ -10,7 +11,9 @@
     <link rel="apple-touch-icon" sizes="512x512" href="./assets/debtshark-check-512.png?v=4" />
     <link rel="stylesheet" href="./styles.css?v=release-v3" />
     <title>DebtShark</title>
-  </head>
+    <link rel="stylesheet" href="./analytics.css">
+  <script src="./analytics.js" data-app="DebtShark" data-bridge-url="https://boredpolymath-analytics-bridge.boredpolymathstudios.chatgpt.site/gtm-bridge" defer></script>
+</head>
   <body>
     <div class="app-shell">
       <aside class="rail" aria-label="Primary navigation">

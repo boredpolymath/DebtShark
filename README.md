@@ -30,7 +30,7 @@ DebtShark is a calm, private workspace for understanding loan offers, planning r
 
 ## Private by design
 
-DebtShark has no accounts, analytics, servers, cloud sync, ads, or tracking. The information you enter stays in the current browser on the current device. Exporting a case packet happens only when you choose it.
+DebtShark has no accounts, app servers, cloud sync, or ads. Optional app-open analytics is available under Analytics preferences. The information you enter stays in the current browser on the current device. Exporting a case packet happens only when you choose it.
 
 Because your data is local, clearing browser or site data, using private browsing, or changing devices can remove saved records. Keep an export of anything important.
 
