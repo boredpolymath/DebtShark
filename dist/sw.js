@@ -10,9 +10,9 @@ if (!isAppScope) {
   self.addEventListener('activate', event => event.waitUntil(self.registration.unregister()));
 } else {
   const CACHE_PREFIX = 'debtshark:' + scope.href + ':';
-  const cacheName = CACHE_PREFIX + 'v6';
+  const cacheName = CACHE_PREFIX + 'v7';
   const shellFiles = [
-    './', './index.html', './styles.css?v=release-v3', './app.js?v=3', './storage.js', './manifest.webmanifest',
+    './', './index.html', './analytics.js', './analytics.css', './styles.css?v=release-v3', './app.js?v=3', './storage.js', './manifest.webmanifest',
     './assets/debtshark-check-32.png?v=4', './assets/debtshark-check-192.png',
     './assets/debtshark-check-512.png', './assets/debtshark-check-512.png?v=4',
     './assets/debtshark-lockup-original.png',
