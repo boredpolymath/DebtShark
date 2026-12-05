@@ -545,7 +545,7 @@
         if (button) buttonFeedback(button);
       }
 
-      function makeSavedItem({ date, kind, title, summary, detail, onOpen, onDelete }) {
+      function makeSavedItem({ date, kind, title, summary, detail, onOpen, openLabel = 'Open', onDelete }) {
         const card = document.createElement('article');
         card.className = 'saved-item saved-library-item';
         const dateNode = document.createElement('span');
@@ -577,7 +577,7 @@
         if (onOpen) {
           const open = document.createElement('button');
           open.type = 'button';
-          open.textContent = 'Open';
+          open.textContent = openLabel;
           open.addEventListener('click', onOpen);
           actions.append(open);
         }
@@ -642,9 +642,29 @@
               title: record.title,
               summary: record.summary,
               detail: record.detail,
+              openLabel: record.kind === 'SERVICING TIMELINE' ? 'Restore' : 'Open',
               onOpen: record.kind === 'SERVICING TIMELINE' ? () => {
-                localStorage.setItem('debtshark:servicing-events', JSON.stringify(record.payload?.events || []));
-                localStorage.setItem('debtshark:timeline-followup', JSON.stringify(record.payload?.followup || {}));
+                const eventKey = 'debtshark:servicing-events';
+                const followupKey = 'debtshark:timeline-followup';
+                const events = JSON.stringify(record.payload?.events || []);
+                const followup = JSON.stringify(record.payload?.followup || {});
+                try {
+                  const previousEvents = localStorage.getItem(eventKey);
+                  const previousFollowup = localStorage.getItem(followupKey);
+                  if ((events !== (previousEvents || '[]') || followup !== (previousFollowup || '{}'))
+                      && !window.confirm('Replace the current servicing timeline and follow-up with this saved copy?')) return;
+                  localStorage.setItem(eventKey, events);
+                  try {
+                    localStorage.setItem(followupKey, followup);
+                  } catch (error) {
+                    if (previousEvents === null) localStorage.removeItem(eventKey);
+                    else localStorage.setItem(eventKey, previousEvents);
+                    throw error;
+                  }
+                } catch {
+                  window.alert('The saved timeline could not be restored. Review your browser storage and try again.');
+                  return;
+                }
                 const restoredFollowup = loadFollowup();
                 document.getElementById('followup-note').value = restoredFollowup.note || '';
                 document.getElementById('followup-date').value = restoredFollowup.date || '';

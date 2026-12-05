@@ -2,6 +2,8 @@ const $ = id => document.getElementById(id);
 const format = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.max(0, value || 0));
 const number = id => Math.max(0, parseFloat($(id).value) || 0);
 
+const paymentFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 function calculate(amount, apr, months, fees = 0) {
   const rate = apr / 1200;
   const payment = rate ? amount * rate * Math.pow(1 + rate, months) / (Math.pow(1 + rate, months) - 1) : amount / months;
@@ -42,7 +44,14 @@ function drawFlags(values) {
 function analyze() {
   const values = current();
   const costs = calculate(values.amount, values.apr, values.term, values.fees);
-  $('monthly-payment').innerHTML = `${format(costs.payment).replace('$', '<span>$</span>').replace(/(\d{1,3})(?=(\d{3})*$)/, '$1')}<span>${(costs.payment % 1).toFixed(2).substring(1)}</span>`;
+  const payment = $('monthly-payment');
+  const parts = paymentFormat.formatToParts(costs.payment);
+  const currency = document.createElement('span');
+  currency.textContent = parts.find(part => part.type === 'currency').value;
+  const cents = document.createElement('span');
+  cents.textContent = parts.filter(part => part.type === 'decimal' || part.type === 'fraction').map(part => part.value).join('');
+  const dollars = parts.filter(part => part.type === 'integer' || part.type === 'group').map(part => part.value).join('');
+  payment.replaceChildren(currency, dollars, cents);
   $('total-paid').textContent = format(costs.paid + values.fees);
   $('interest-paid').textContent = format(costs.interest);
   const creditCost = costs.interest + values.fees;
